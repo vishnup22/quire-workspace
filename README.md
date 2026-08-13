@@ -84,13 +84,6 @@ Sign in as Ada and Alan in two browsers (or normal + incognito) on the same page
 - `GET /api/documents/{id}` (includes base64 Yjs snapshot)
 - `WS /ws/docs?documentId=&token=`
 
-## Interview talking points
-
-1. **Why CRDTs (Yjs) instead of OT?** Merges commute; clients can edit offline-ish and converge without a central transform server.
-2. **Why a closure table?** `ancestor/descendant/depth` makes “move subtree” and “load tree” explicit SQL operations instead of recursive CTEs on every request.
-3. **Why Redis with WebSockets?** Sticky sessions alone do not scale broadcasts; pub/sub bridges instances.
-4. **Optimistic UI on the tree** keeps DnD snappy; server closure updates remain the source of truth after move.
-
 ## Out of scope (v1)
 
 Comments, full-text search, templates, OAuth, file uploads, Linear-style boards.
