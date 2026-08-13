@@ -1,89 +1,22 @@
 # Quire
 
-Real-time collaborative document workspace (Notion-style) built to demonstrate CRDT editing, tree hierarchies, and an event-driven Spring Boot backend.
+Collaborative docs with live cursors — React/Tiptap/Yjs on the client, Spring Boot + Postgres + Redis on the server.
 
-**Stack:** React + Tiptap + Yjs · Spring Boot 3 · PostgreSQL closure table · Redis Pub/Sub · JWT auth
-
-## Why it stands out on a resume
-
-- **Yjs CRDTs** over WebSockets with live cursors/presence — conflict-free multi-user editing
-- **Closure table** document tree — efficient subtree queries and safe drag-and-drop moves
-- **Redis Pub/Sub** fan-out so WebSocket nodes stay consistent horizontally
-- Clean split: REST for metadata/hydration, binary WS for realtime deltas + snapshot persistence
-
-## Architecture
-
-```text
-Browser (Tiptap + Y.Doc)
-   │ REST (tree, auth, hydrate)
-   │ WS  (updates, awareness, persist)
-   ▼
-Spring Boot
-   ├─ JPA / Postgres (users, workspaces, documents, document_closure)
-   └─ Redis Pub/Sub (quire:doc:{id}) ──► other app instances
-```
-
-### Realtime protocol (custom, Yjs-friendly)
-
-| Byte | Direction | Meaning |
-|------|-----------|---------|
-| 1 | server → client | Full Yjs snapshot |
-| 2 | both | Yjs update (relayed) |
-| 3 | both | Awareness / cursors |
-| 4 | client → server | Persist full state to Postgres |
-
-## Project layout
-
-```text
-/
-  docker-compose.yml     # Postgres 16 + Redis 7
-  backend/               # Spring Boot API + WebSocket hub
-  frontend/              # Vite + React + TypeScript
-```
-
-## Prerequisites
-
-- Java 17+, Maven 3.9+
-- Node 20+
-- Docker Desktop (for Postgres + Redis)
-
-## Run locally
+## Run
 
 ```bash
-# 1. Infrastructure
 docker compose up -d
 
-# 2. Backend
-cd backend
-mvn spring-boot:run
-
-# 3. Frontend (new terminal)
-cd frontend
-npm install
-npm run dev
+cd backend && mvn spring-boot:run
+cd frontend && npm install && npm run dev
 ```
 
-Open http://localhost:5173
+UI: http://localhost:5173 · API: http://localhost:8080
 
-### Demo accounts (seeded on first boot)
+Demo accounts (seeded on first boot): `ada@quire.dev` / `alan@quire.dev` — password `password123`. Open the same page in two browsers to try realtime.
 
-| Email | Password | Role |
-|-------|----------|------|
-| ada@quire.dev | password123 | Owner |
-| alan@quire.dev | password123 | Editor |
+## Layout
 
-Sign in as Ada and Alan in two browsers (or normal + incognito) on the same page to see live cursors.
-
-## API surface (high level)
-
-- `POST /api/auth/register|login`
-- `GET/POST /api/workspaces`
-- `GET /api/workspaces/{id}/tree`
-- `POST/PATCH/DELETE /api/documents`
-- `POST /api/documents/{id}/move`
-- `GET /api/documents/{id}` (includes base64 Yjs snapshot)
-- `WS /ws/docs?documentId=&token=`
-
-## Out of scope (v1)
-
-Comments, full-text search, templates, OAuth, file uploads, Linear-style boards.
+- `backend/` — REST + WebSocket hub (`/ws/docs`)
+- `frontend/` — Vite React app
+- `docker-compose.yml` — Postgres + Redis
